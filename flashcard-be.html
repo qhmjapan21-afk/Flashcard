@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Thẻ học của bé</title>
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Thẻ của bé">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#fff7e6;--card:#fff;--ink:#3a2e22;--mut:#8a7b6a;--pri:#ff8a3d;--pri2:#ffe3cc;--red:#e5484d;--line:#f0dfc8;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1d1812;--card:#2a231a;--ink:#f5ead9;--mut:#b5a58f;--pri:#ff9a52;--pri2:#4a3522;--red:#ff6b70;--line:#40352a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1d1812;--card:#2a231a;--ink:#f5ead9;--mut:#b5a58f;--pri:#ff9a52;--pri2:#4a3522;--red:#ff6b70;--line:#40352a;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:8px;padding:10px 14px}
+header h1{flex:1;font-size:20px;margin:0;text-align:center}
+.ib{border:0;background:var(--pri2);color:var(--ink);font-size:22px;width:46px;height:46px;border-radius:14px}
+main{flex:1;overflow:auto;padding:8px 14px 20px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ch{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:18px 8px;text-align:center;font-size:16px;font-weight:700;color:var(--ink)}
+.ch .e{font-size:52px;display:block;margin-bottom:6px}
+.ch small{display:block;color:var(--mut);font-weight:400;margin-top:2px}
+.ch.add{border-style:dashed;color:var(--mut)}
+.stage{display:flex;flex-direction:column;align-items:center;gap:12px;height:100%}
+.card{width:100%;max-width:440px;flex:1;min-height:0;background:var(--card);border-radius:28px;border:3px solid var(--line);display:flex;flex-direction:column;overflow:hidden;position:relative}
+.pic{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;background:var(--pri2)}
+.pic img{width:100%;height:100%;object-fit:contain}
+.pic .big{font-size:min(40vw,180px)}
+.name{padding:12px;text-align:center;font-size:34px;font-weight:800;border-top:3px solid var(--line)}
+.plus{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:110px;color:var(--pri);background:transparent;border:0;width:100%}
+.plus span{font-size:18px;color:var(--mut)}
+.bar{display:flex;gap:12px;align-items:center;justify-content:center;width:100%}
+.nav{border:0;background:var(--pri2);color:var(--ink);font-size:30px;width:64px;height:64px;border-radius:50%}
+.nav:disabled{opacity:.3}
+.act{border:0;color:#fff;font-size:28px;width:84px;height:84px;border-radius:50%;background:var(--pri)}
+.act.rec{background:var(--red)}.act.rec.on{animation:p 1s infinite}
+@keyframes p{50%{transform:scale(1.12)}}
+.dots{color:var(--mut);font-size:14px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.tb{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:9px 13px;border-radius:12px;font-size:15px}
+.tb.d{color:var(--red)}
+.modal{position:fixed;inset:0;background:#0008;display:flex;align-items:center;justify-content:center;padding:20px;z-index:5}
+.box{background:var(--card);border-radius:22px;padding:18px;width:100%;max-width:380px;display:flex;flex-direction:column;gap:12px}
+.box img{max-height:200px;object-fit:contain;border-radius:12px}
+.box input[type=text]{font-size:20px;padding:12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.box .row{display:flex;gap:8px}.box .row button{flex:1;padding:13px;font-size:17px;border-radius:12px;border:0;background:var(--pri2);color:var(--ink)}
+.box .row .ok{background:var(--pri);color:#fff;font-weight:700}
+.hint{color:var(--mut);font-size:13px;text-align:center;margin:10px 0 0}
+.stage{touch-action:pan-y}.card{animation:in .25s}@keyframes in{from{opacity:.3;transform:translateX(var(--d,0))}}
+</style></head><body>
+<header id="hd"></header>
+<main id="mn"></main>
+<input type="file" id="fi" accept="image/*" hidden>
+<input type="file" id="fj" accept=".json,application/json" hidden>
+<input type="file" id="fa" accept="audio/*" hidden>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9);
+const mk=(n,e)=>({id:uid(),name:n,emoji:e,img:null,audio:null});
+const DEF=()=>({v:1,parent:false,ui:{ch:null,i:0},chapters:[
+{id:uid(),name:'Động vật trên cạn',icon:'🦁',cards:[mk('Con chó','🐶'),mk('Con mèo','🐱'),mk('Con bò','🐮'),mk('Con heo','🐷'),mk('Con gà','🐔'),mk('Con ngựa','🐴'),mk('Con voi','🐘'),mk('Con sư tử','🦁'),mk('Con cọp','🐯'),mk('Con thỏ','🐰'),mk('Con khỉ','🐵'),mk('Con hươu cao cổ','🦒')]},
+{id:uid(),name:'Thực vật',icon:'🌳',cards:[mk('Bông hoa','🌸'),mk('Cây','🌳'),mk('Lá','🍃'),mk('Hoa hướng dương','🌻'),mk('Xương rồng','🌵'),mk('Cỏ','🌱')]},
+{id:uid(),name:'Trái cây',icon:'🍎',cards:[mk('Quả táo','🍎'),mk('Quả chuối','🍌'),mk('Quả cam','🍊'),mk('Quả nho','🍇'),mk('Dưa hấu','🍉')]}]});
+let S=null,db=null,pendingAdd=null,pendingPhoto=null,rec=null,recOn=false,curAudio=null;
+function idb(){return new Promise((res,rej)=>{try{const r=indexedDB.open('flashcard-be',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}})}
+async function load(){try{db=await idb();return await new Promise(r=>{const q=db.transaction('kv').objectStore('kv').get('state');q.onsuccess=()=>r(q.result||null);q.onerror=()=>r(null)})}catch(e){try{return JSON.parse(localStorage.getItem('fc')||'null')}catch(_){return null}}}
+let tm;function save(){clearTimeout(tm);tm=setTimeout(()=>{try{if(db)db.transaction('kv','readwrite').objectStore('kv').put(S,'state');else localStorage.setItem('fc',JSON.stringify(S))}catch(e){}},150)}
+const chap=()=>S.chapters.find(c=>c.id===S.ui.ch);
+function render(){
+ const hd=$('#hd'),mn=$('#mn');stopAudio();
+ const c=chap();
+ if(!c){
+  hd.innerHTML=`<span style="width:46px"></span><h1>🧸 Thẻ học của bé</h1><button class="ib" id="pm">${S.parent?'🔓':'🔒'}</button>`;
+  mn.innerHTML=`<div class="grid">${S.chapters.map(x=>`<button class="ch" data-c="${x.id}"><span class="e">${esc(x.icon)}</span>${esc(x.name)}<small>${x.cards.length} thẻ</small></button>`).join('')}<button class="ch add" id="addc"><span class="e">➕</span>Thêm nhóm</button></div>`
+   +(S.parent?`<div class="tools" style="margin-top:20px"><button class="tb" id="ex">⬇️ Xuất dữ liệu</button><button class="tb" id="im">⬆️ Nhập dữ liệu</button></div><p class="hint">Chế độ phụ huynh: thêm/sửa/xoá thẻ, chép dữ liệu sang máy khác.</p>`:'');
+  $('#pm').onclick=()=>{S.parent=!S.parent;save();render()};
+  mn.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{S.ui={ch:b.dataset.c,i:0};save();render()});
+  $('#addc').onclick=addChapter;if(S.parent){$('#ex').onclick=exportData;$('#im').onclick=()=>$('#fj').click()}
+  return}
+ const n=c.cards.length,i=Math.min(S.ui.i,n);S.ui.i=i;
+ const card=c.cards[i];
+ hd.innerHTML=`<button class="ib" id="bk">⬅️</button><h1>${esc(c.icon)} ${esc(c.name)}</h1><button class="ib" id="pm">${S.parent?'🔓':'🔒'}</button>`;
+ let body;
+ if(!card)body=`<button class="plus" id="plus">➕<span>Thêm thẻ mới</span></button>`;
+ else body=`<div class="pic" id="pic">${card.img?`<img src="${card.img}" alt="">`:`<div class="big">${esc(card.emoji||'🖼️')}</div>`}</div><div class="name">${esc(card.name)}</div>`;
+ mn.innerHTML=`<div class="stage"><div class="card">${body}</div>
+ <div class="dots">${i+1} / ${n+1}</div>
+ <div class="bar"><button class="nav" id="pv" ${i<=0?'disabled':''}>◀</button>
+ ${card?`<button class="act" id="pl">🔊</button><button class="act rec" id="rc">🎙️</button>`:''}
+ <button class="nav" id="nx" ${i>=n?'disabled':''}>▶</button></div>
+ ${S.parent&&card?`<div class="tools"><button class="tb" id="ph">📷 Đổi ảnh</button><button class="tb" id="rn">✏️ Đổi tên</button><button class="tb d" id="dl">🗑 Xoá</button></div>`:''}</div>`;
+ $('#bk').onclick=()=>{S.ui.ch=null;save();render()};
+ $('#pm').onclick=()=>{S.parent=!S.parent;save();render()};
+ $('#pv').onclick=()=>go(-1);$('#nx').onclick=()=>go(1);
+ let tx=null;const sg=$('.stage');
+ sg.ontouchstart=e=>{tx=[e.touches[0].clientX,e.touches[0].clientY]};
+ sg.ontouchend=e=>{if(!tx)return;const dx=e.changedTouches[0].clientX-tx[0],dy=e.changedTouches[0].clientY-tx[1];tx=null;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.3)go(dx<0?1:-1)};
+ if(!card){$('#plus').onclick=()=>{pendingAdd=true;pendingPhoto=null;$('#fi').click()};return}
+ $('#pic').onclick=$('#pl').onclick=()=>play(card);
+ $('#rc').onclick=()=>toggleRec(card);
+ if(S.parent){
+  $('#ph').onclick=()=>{pendingAdd=false;pendingPhoto=card.id;$('#fi').click()};
+  $('#rn').onclick=async()=>{const v=await dlg('Đổi tên thẻ',[{v:card.name}]);if(v&&v[0]){card.name=v[0];save();render()}};
+  $('#dl').onclick=async()=>{if(await dlg('Xoá thẻ "'+card.name+'"?',[],'Xoá')){c.cards.splice(i,1);save();render()}};
+ }
+}
+function go(d){const c=chap();document.documentElement.style.setProperty('--d',d>0?'60px':'-60px');S.ui.i=Math.max(0,Math.min(c.cards.length,S.ui.i+d));save();render()}
+function stopAudio(){if(curAudio){curAudio.pause();curAudio=null}try{speechSynthesis.cancel()}catch(e){}}
+function play(card){stopAudio();
+ if(card.audio){curAudio=new Audio(card.audio);curAudio.play().catch(()=>{})}
+ else{try{const u=new SpeechSynthesisUtterance(card.name);u.lang='vi-VN';u.rate=.8;speechSynthesis.speak(u)}catch(e){}}}
+async function toggleRec(card){
+ const b=$('#rc');
+ if(recOn){rec.stop();return}
+ try{
+  const st=await navigator.mediaDevices.getUserMedia({audio:true});
+  const ch=[];rec=new MediaRecorder(st);
+  rec.ondataavailable=e=>e.data.size&&ch.push(e.data);
+  rec.onstop=()=>{recOn=false;st.getTracks().forEach(t=>t.stop());
+   const bl=new Blob(ch,{type:rec.mimeType||'audio/mp4'});const fr=new FileReader();
+   fr.onload=()=>{card.audio=fr.result;save();render();play(card)};fr.readAsDataURL(bl)};
+  rec.start();recOn=true;b.classList.add('on');b.textContent='⏹️';
+ }catch(e){recOn=false;fallbackRec(card,e)}
+}
+function resize(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();
+ im.onload=()=>{const m=900,r=Math.min(1,m/Math.max(im.width,im.height)),cv=document.createElement('canvas');
+  cv.width=Math.round(im.width*r);cv.height=Math.round(im.height*r);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);
+  URL.revokeObjectURL(u);res(cv.toDataURL('image/jpeg',.82))};im.onerror=rej;im.src=u})}
+$('#fi').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+ let d;try{d=await resize(f)}catch(x){alert('Không đọc được ảnh');return}
+ const c=chap();
+ if(pendingAdd){askName(d)}
+ else{const cd=c.cards.find(x=>x.id===pendingPhoto);if(cd){cd.img=d;save();render()}}};
+function askName(img){
+ const m=document.createElement('div');m.className='modal';
+ m.innerHTML=`<div class="box"><img src="${img}" alt=""><input type="text" id="nm" placeholder="Tên (vd: Con vịt)" maxlength="40"><div class="row"><button id="no">Huỷ</button><button class="ok" id="yes">Lưu</button></div></div>`;
+ document.body.appendChild(m);$('#nm').focus();
+ $('#no').onclick=()=>m.remove();
+ $('#yes').onclick=()=>{const n=$('#nm').value.trim();if(!n){$('#nm').focus();return}
+  const c=chap(),cd=mk(n,'🖼️');cd.img=img;c.cards.push(cd);S.ui.i=c.cards.length-1;save();m.remove();render()}}
+function dlg(t,fs,ok){return new Promise(r=>{const m=document.createElement('div');m.className='modal';
+ m.innerHTML=`<div class="box"><b>${esc(t)}</b>${fs.map((f,i)=>`<input type="text" id="f${i}" placeholder="${esc(f.p||'')}" value="${esc(f.v||'')}" maxlength="40">`).join('')}<div class="row"><button class="no">Huỷ</button><button class="ok">${ok||'Lưu'}</button></div></div>`;
+ document.body.appendChild(m);
+ m.querySelector('.no').onclick=()=>{m.remove();r(null)};
+ m.querySelector('.ok').onclick=()=>{const v=fs.map((_,i)=>m.querySelector('#f'+i).value.trim());m.remove();r(v)}})}
+async function addChapter(){const v=await dlg('Nhóm mới',[{p:'Tên nhóm (vd: Phương tiện)'},{p:'Emoji',v:'📚'}]);if(!v||!v[0])return;
+ S.chapters.push({id:uid(),name:v[0],icon:(v[1]||'📚').slice(0,4),cards:[]});save();render()}
+let audTarget=null;
+async function fallbackRec(card,e){audTarget=card;
+ const m=document.createElement('div');m.className='modal';
+ m.innerHTML=`<div class="box"><b>Không ghi âm trực tiếp được</b><span style="font-size:14px;color:var(--mut)">Lý do: ${esc((e&&e.name)||'không rõ')}. Trang này bị chặn micro. Hãy dùng app tự cài (xem hướng dẫn) để ghi âm trực tiếp, hoặc chọn một file âm thanh có sẵn.</span><div class="row"><button class="no">Đóng</button><button class="ok">Chọn file</button></div></div>`;
+ document.body.appendChild(m);m.querySelector('.no').onclick=()=>m.remove();
+ m.querySelector('.ok').onclick=()=>{m.remove();$('#fa').click()}}
+$('#fa').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f||!audTarget)return;
+ const fr=new FileReader();fr.onload=()=>{audTarget.audio=fr.result;save();render()};fr.readAsDataURL(f)};
+async function exportData(){
+ try{const dl=typeof claude!=='undefined'?await claude.use('downloads'):null;
+  
+  const d=new Date().toISOString().slice(0,10);
+  const fn='flashcard-be-'+d+'.json',data=JSON.stringify(S);
+  if(dl)await dl.save({filename:fn,data});
+  else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=fn;document.body.appendChild(a);a.click();a.remove()}
+ }catch(e){alert('Chưa lưu được file. Thử lại nhé.')}}
+$('#fj').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+ const r=new FileReader();r.onload=async()=>{try{const d=JSON.parse(r.result);
+  if(!d||!Array.isArray(d.chapters))throw 0;
+  if(await dlg('Thay toàn bộ dữ liệu hiện tại bằng file này?',[],'Thay')){S=d;S.parent=true;S.ui={ch:null,i:0};save();render()}
+ }catch(x){alert('File không đúng định dạng.')}};r.readAsText(f)};
+(async()=>{S=(await load())||DEF();if(!S.chapters)S=DEF();render();try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}})();
+</script></body></html>
